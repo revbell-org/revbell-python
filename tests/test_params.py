@@ -5,11 +5,13 @@ from pathlib import Path
 
 from fake_context import FakeContext
 
+import revbell
 from revbell import rule
 from revbell.errors import InvalidParams
 from revbell.tables import UhCat
 
-_EXAMPLES = Path(__file__).parent.parent / "examples"
+# Installed with the package, where a customer finds them too.
+_EXAMPLES = Path(revbell.__file__).parent / "examples"
 _HEADER = '''"""A rule."""
 
 from dataclasses import dataclass, field

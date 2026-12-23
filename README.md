@@ -51,7 +51,7 @@ def handler(context: Context[Params]) -> None:
 
 ## A rule is a step of a chain
 
-Each night, Revbell runs chains of steps on your uh_cats: its alerts, then your rules, in the order you choose. A rule reads what the steps before it recommended with `context.chain_recommendation_uh_cat_dates()`, and keeps, changes or withdraws it; on a cell, the last step to set it wins. A rule can also be the first step, or replace Revbell's alerts: [`occupancy_price.py`](https://github.com/revbell-org/revbell-python/blob/main/examples/occupancy_price.py) works alone, [`cents.py`](https://github.com/revbell-org/revbell-python/blob/main/examples/cents.py) and [`block_raise.py`](https://github.com/revbell-org/revbell-python/blob/main/examples/block_raise.py) correct the alerts. Which chain a rule is in, and on which uh_cats, is set in the app, never in the code.
+Each night, Revbell runs chains of steps on your uh_cats: its alerts, then your rules, in the order you choose. A rule reads what the steps before it recommended with `context.chain_recommendation_uh_cat_dates()`, and keeps, changes or withdraws it; on a cell, the last step to set it wins. A rule can also be the first step, or replace Revbell's alerts: [`occupancy_price.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/occupancy_price.py) works alone, [`cents.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/cents.py) and [`block_raise.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/block_raise.py) correct the alerts. Which chain a rule is in, and on which uh_cats, is set in the app, never in the code.
 
 ## What a rule can do
 
@@ -60,7 +60,7 @@ Each night, Revbell runs chains of steps on your uh_cats: its alerts, then your 
 - **What it raises on a change it cannot make:** [`errors.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/errors.py)
 - **When it runs:** [`on.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/on.py)
 - **What it asks for:** [`params.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/params.py)
-- **More rules:** [`examples`](https://github.com/revbell-org/revbell-python/tree/main/examples)
+- **More rules:** [`examples`](https://github.com/revbell-org/revbell-python/tree/main/src/revbell/examples), installed with the package in `revbell/examples`
 
 Between reading and acting, everything is plain Python: numpy, pandas and scikit-learn are installed where the rule runs, and `pd.DataFrame(context.bookings())` makes a table of any list. Your buy-ups still apply: pricing a reference uh_cat also moves those that follow it.
 

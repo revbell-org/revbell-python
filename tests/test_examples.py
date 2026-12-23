@@ -5,6 +5,7 @@ from typing import Any
 
 from fake_context import FakeContext
 
+import revbell
 from revbell import Context, on, rule
 from revbell.tables import (
     Availability,
@@ -21,7 +22,8 @@ from revbell.tables import (
     YieldClass,
 )
 
-_EXAMPLES = Path(__file__).parent.parent / "examples"
+# Installed with the package, where a customer finds them too.
+_EXAMPLES = Path(revbell.__file__).parent / "examples"
 _TODAY = date(2027, 1, 10)
 _NIGHT, _OTHER_NIGHT = date(2027, 2, 1), date(2027, 2, 2)
 
