@@ -1,6 +1,6 @@
 [project]
 name = "revbell"
-version = "0.4.0"
+version = "0.4.1"
 description = "Write scripts for your Revbell automations"
 readme = "README.md"
 license = "Apache-2.0"

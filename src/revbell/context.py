@@ -457,8 +457,13 @@ class Context[P](Protocol):
         ...
 
     def notify(self, to: str, message: str) -> None:
-        """Send a message once the run has succeeded: by email to one of your Revbell users, or
-        to a Slack channel. A run that fails sends nothing.
+        """Send a message once the run has succeeded, to one of:
+
+        - the email of one of your Revbell users;
+        - a channel of your Slack (`#revenue`), once the Revbell app is installed in it;
+        - a member of your Slack, in private (`@marie`: their user name, display name or id).
+
+        A run that fails sends nothing.
 
         context.notify("marie@hotel.fr", "12 dates above 95% occupancy")
         context.notify("#revenue", "A group below its price")

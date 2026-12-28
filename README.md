@@ -66,7 +66,7 @@ A script has 5 minutes. It reads everything you have through `context`, changes 
 
 ## From 0.3
 
-- `notify(to, message)`: `to` is the email of one of your Revbell users, or a Slack channel (`#revenue`).
+- `notify(to, message)`: `to` is the email of one of your Revbell users, a Slack channel (`#revenue`) or a Slack member in private (`@marie`).
 
 ## From 0.1
 
