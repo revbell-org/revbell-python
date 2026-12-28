@@ -121,7 +121,7 @@ class FakeContext:
         self._set("prices", cell, amount=before)
         self._recommendations.pop(_key(cell), None)
 
-    def notify(self, message: str, *, channel: str = "default") -> None:
+    def notify(self, to: str, message: str) -> None:
         self.messages.append(message)
 
     def _set(self, name: str, cell: tables.Cell, **values: Any) -> None:

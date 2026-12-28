@@ -314,7 +314,7 @@ class ExamplesTest(unittest.TestCase):
             events=[event],
             restrictions=[_restriction(_NIGHT), _restriction(_OTHER_NIGHT)],
         )
-        handler = _load("event_stay", context)
+        handler = _load("event_stay", context, team="revenue@hotel.fr")
         handler(context)
         handler(context)
         self.assertEqual([r.min_stay for r in context.restrictions()], [3, 1])

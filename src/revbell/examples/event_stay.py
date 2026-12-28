@@ -7,6 +7,9 @@ from revbell import Context
 
 @dataclass(frozen=True)
 class Params:
+    team: str
+    """Who to tell: the email of one of your Revbell users, or a Slack channel (#revenue)."""
+
     min_stay: int = 3
     """In nights."""
 
@@ -24,5 +27,8 @@ def handler(context: Context[Params]) -> None:
     for event in events:
         key = f"{event.property} {event.name} {event.start}"
         if key not in context.state:
-            context.notify(f"{event.property}: minimum stay of {min_stay} nights for {event.name}")
+            context.notify(
+                context.params.team,
+                f"{event.property}: minimum stay of {min_stay} nights for {event.name}",
+            )
             context.state[key] = True

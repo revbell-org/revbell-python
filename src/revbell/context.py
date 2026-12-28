@@ -456,11 +456,11 @@ class Context[P](Protocol):
         """
         ...
 
-    def notify(self, message: str, *, channel: str = "default") -> None:
-        """Send a message to a channel, once the run has succeeded: an email or a Slack channel,
-        set in the app under this name. A run that fails sends nothing.
+    def notify(self, to: str, message: str) -> None:
+        """Send a message once the run has succeeded: by email to one of your Revbell users, or
+        to a Slack channel. A run that fails sends nothing.
 
-        context.notify("12 dates above 95% occupancy")
-        context.notify("A group below its price", channel="sales")
+        context.notify("marie@hotel.fr", "12 dates above 95% occupancy")
+        context.notify("#revenue", "A group below its price")
         """
         ...
