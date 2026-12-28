@@ -94,17 +94,17 @@ class FakeContext:
     def recommendation_uh_cat_dates(self, **filters: Any) -> list[tables.RecommendationUhCatDate]:
         return _filtered(list(self._recommendations.values()), filters)
 
-    def set_price(self, cell: tables.Cell, amount: float, *, reason: str) -> None:
-        self._set("prices", cell, amount=amount)
-        price = next(p for p in self._in_place["prices"] if _key(p) == _key(cell))
-        earlier = self._recommendations.get(_key(cell))
-        self._recommendations[_key(cell)] = tables.RecommendationUhCatDate(
-            property=cell.property,
-            uh_cat=cell.uh_cat,
+    def set_price(self, uh_cat_date: tables.UhCatDate, amount: float, *, reason: str) -> None:
+        self._set("prices", uh_cat_date, amount=amount)
+        price = next(p for p in self._in_place["prices"] if _key(p) == _key(uh_cat_date))
+        earlier = self._recommendations.get(_key(uh_cat_date))
+        self._recommendations[_key(uh_cat_date)] = tables.RecommendationUhCatDate(
+            property=uh_cat_date.property,
+            uh_cat=uh_cat_date.uh_cat,
             uh_type=price.uh_type,
             uh_type_nandc=price.uh_type_nandc,
-            grid_type=cell.grid_type,
-            occupation_date=cell.occupation_date,
+            grid_type=uh_cat_date.grid_type,
+            occupation_date=uh_cat_date.occupation_date,
             type="price",
             before=price.amount,
             after=amount,
@@ -113,32 +113,45 @@ class FakeContext:
             reason=reason,
         )
 
-    def set_restrictions(self, cell: tables.Cell, *, reason: str, **values: Any) -> None:
-        self._set("restrictions", cell, **values)
+    def set_restrictions(
+        self, uh_cat_date: tables.UhCatDate, *, reason: str, **values: Any
+    ) -> None:
+        self._set("restrictions", uh_cat_date, **values)
 
-    def set_availability(self, cell: tables.YieldClassCell, *, reason: str, **values: Any) -> None:
+    def set_availability(
+        self, uh_cat_yield_class_date: tables.UhCatYieldClassDate, *, reason: str, **values: Any
+    ) -> None:
         given = {field: value for field, value in values.items() if value is not None}
         self._lists["availability"] = [
             replace(a, **given)
             if (a.property, a.uh_cat, a.yield_class, a.occupation_date)
-            == (cell.property, cell.uh_cat, cell.yield_class, cell.occupation_date)
+            == (
+                uh_cat_yield_class_date.property,
+                uh_cat_yield_class_date.uh_cat,
+                uh_cat_yield_class_date.yield_class,
+                uh_cat_yield_class_date.occupation_date,
+            )
             else a
             for a in self._lists["availability"]
         ]
 
     # Prices only.
-    def cancel(self, cell: tables.Cell | tables.YieldClassCell, *, reason: str) -> None:
-        assert isinstance(cell, tables.Cell)
-        before = next(p.amount for p in self._in_place["prices"] if _key(p) == _key(cell))
-        self._set("prices", cell, amount=before)
-        self._recommendations.pop(_key(cell), None)
+    def cancel(
+        self, uh_cat_date: tables.UhCatDate | tables.UhCatYieldClassDate, *, reason: str
+    ) -> None:
+        assert isinstance(uh_cat_date, tables.UhCatDate)
+        before = next(p.amount for p in self._in_place["prices"] if _key(p) == _key(uh_cat_date))
+        self._set("prices", uh_cat_date, amount=before)
+        self._recommendations.pop(_key(uh_cat_date), None)
 
     def notify(self, to: str, message: str) -> None:
         self.messages.append(message)
 
-    def _set(self, name: str, cell: tables.Cell, **values: Any) -> None:
+    def _set(self, name: str, uh_cat_date: tables.UhCatDate, **values: Any) -> None:
         rows = self._lists[name]
-        self._lists[name] = [replace(r, **values) if _key(r) == _key(cell) else r for r in rows]
+        self._lists[name] = [
+            replace(r, **values) if _key(r) == _key(uh_cat_date) else r for r in rows
+        ]
 
 
 def _filtered(rows: list[Any], filters: dict[str, Any]) -> list[Any]:
@@ -147,5 +160,10 @@ def _filtered(rows: list[Any], filters: dict[str, Any]) -> list[Any]:
     return [r for r in rows if all(getattr(r, f) in codes for f, codes in wanted.items())]
 
 
-def _key(cell: tables.Cell) -> tuple[str, str, str, date]:
-    return cell.property, cell.uh_cat, cell.grid_type, cell.occupation_date
+def _key(uh_cat_date: tables.UhCatDate) -> tuple[str, str, str, date]:
+    return (
+        uh_cat_date.property,
+        uh_cat_date.uh_cat,
+        uh_cat_date.grid_type,
+        uh_cat_date.occupation_date,
+    )

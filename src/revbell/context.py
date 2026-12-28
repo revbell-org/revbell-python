@@ -15,7 +15,6 @@ from revbell.tables import (
     Booking,
     Budget,
     Cancellation,
-    Cell,
     Change,
     ChangeType,
     CompetitorPrice,
@@ -30,8 +29,9 @@ from revbell.tables import (
     RecommendationUhCatDate,
     Restriction,
     UhCat,
+    UhCatDate,
+    UhCatYieldClassDate,
     YieldClass,
-    YieldClassCell,
 )
 
 type Codes = str | Sequence[str]
@@ -271,7 +271,7 @@ class Context[P](Protocol):
         start: date | None = None,
         end: date | None = None,
     ) -> list[PriceChange]:
-        """Every price a cell has had, the current one included.
+        """Every price a uh_cat has had on a night for a grid type, the current one included.
 
         last_year = context.price_history(start=date(2026, 7, 1), end=date(2026, 7, 31))
         """
@@ -409,19 +409,19 @@ class Context[P](Protocol):
         """
         ...
 
-    # Act. A `Price`, a `Restriction`, a `RecommendationUhCatDate` or an `Alert` is a cell; `Cell(...)` makes
-    # any other.
+    # Act on a uh_cat, a grid type and a night: a `Price`, a `Restriction`, a
+    # `RecommendationUhCatDate` or an `Alert` says which; `UhCatDate(...)` names any other.
 
-    def set_price(self, cell: Cell, amount: float, *, reason: str) -> None:
+    def set_price(self, uh_cat_date: UhCatDate, amount: float, *, reason: str) -> None:
         """Propose a price, taxes included. It replaces what the steps before recommended: the last
-        step to set a cell wins.
+        step to set it, for this uh_cat, grid type and night, wins.
 
         Same as typing it in the calendar: on the reference of a uh_type_nandc, your buy-ups move
         the uh_cats that follow it; on any other, only that one changes. The grid types that follow
         move in both cases. A price the handler sets itself is never replaced by a buy-up.
 
         A price beyond the minimum or the maximum is brought back to it. `InvalidChange` is raised
-        for a price that is not a positive number, a cell that is not for sale or a past date.
+        for a price that is not a positive number, a uh_cat that is not for sale or a past date.
 
         context.set_price(price, price.amount * 1.1, reason="Weekend")
         """
@@ -429,7 +429,7 @@ class Context[P](Protocol):
 
     def set_restrictions(
         self,
-        cell: Cell,
+        uh_cat_date: UhCatDate,
         *,
         min_stay: int | None = None,
         max_stay: int | None = None,
@@ -439,7 +439,7 @@ class Context[P](Protocol):
     ) -> None:
         """Propose restrictions. One left out is not changed.
 
-        `InvalidChange` is raised for a stay below 1, a minimum above the maximum, a cell that is
+        `InvalidChange` is raised for a stay below 1, a minimum above the maximum, a uh_cat that is
         not for sale or a past date.
 
         context.set_restrictions(price, min_stay=2, reason="Weekend")
@@ -448,7 +448,7 @@ class Context[P](Protocol):
 
     def set_availability(
         self,
-        cell: YieldClassCell,
+        uh_cat_yield_class_date: UhCatYieldClassDate,
         *,
         status: AvailabilityStatus | None = None,
         quota: int | None = None,
@@ -464,13 +464,13 @@ class Context[P](Protocol):
         """
         ...
 
-    def cancel(self, cell: Cell | YieldClassCell, *, reason: str) -> None:
-        """Withdraw what is recommended on a cell, by the steps before or by this run: what is in
-        place stays. The users see it withdrawn, with the reason.
+    def cancel(self, uh_cat_date: UhCatDate | UhCatYieldClassDate, *, reason: str) -> None:
+        """Withdraw what is recommended for a uh_cat, grid type and night (or yield class), by the
+        steps before or by this run: what is in place stays. The users see it withdrawn, with the reason.
 
         A `RecommendationUhCatDate` or an `Alert` withdraws its type only, a `Price` the price, a `Restriction` the
-        restrictions, and a `Cell` all of them. Only this cell is concerned, not those that follow
-        it.
+        restrictions, and a `UhCatDate` all of them. Only this uh_cat is concerned, not those that
+        follow it.
 
         for p in context.recommendation_uh_cat_dates(property="PARIS"):
             context.cancel(p, reason="Prices are frozen in Paris")

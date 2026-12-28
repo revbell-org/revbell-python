@@ -33,8 +33,8 @@ def handler(context: Context[Params]) -> None:
     for lower, higher in pairs:
         floor: dict[tuple, float] = {}
         for p in context.prices(uh_type_nandc=lower):
-            cell = p.property, p.grid_type, p.occupation_date
-            floor[cell] = max(p.amount + gap, floor.get(cell, 0))
+            property_grid_date = p.property, p.grid_type, p.occupation_date
+            floor[property_grid_date] = max(p.amount + gap, floor.get(property_grid_date, 0))
 
         if context.params.mode == "push":
             for p in context.prices(uh_type_nandc=higher):
@@ -45,8 +45,10 @@ def handler(context: Context[Params]) -> None:
 
         ceiling: dict[tuple, float] = {}
         for p in context.prices(uh_type_nandc=higher):
-            cell = p.property, p.grid_type, p.occupation_date
-            ceiling[cell] = min(p.amount - gap, ceiling.get(cell, p.amount - gap))
+            property_grid_date = p.property, p.grid_type, p.occupation_date
+            ceiling[property_grid_date] = min(
+                p.amount - gap, ceiling.get(property_grid_date, p.amount - gap)
+            )
         for p in context.recommendation_uh_cat_dates(uh_type_nandc=lower, type="price"):
             limit = ceiling.get((p.property, p.grid_type, p.occupation_date))
             is_rise = p.before is not None and p.after > p.before

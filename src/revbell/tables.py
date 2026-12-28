@@ -32,8 +32,8 @@ type ChangeStatus = Literal[
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Cell:
-    """What a handler changes: a uh_cat on a date, for one grid type."""
+class UhCatDate:
+    """What a handler changes: a uh_cat on a night, for one grid type."""
 
     property: str
     uh_cat: str
@@ -42,7 +42,7 @@ class Cell:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class YieldClassCell:
+class UhCatYieldClassDate:
     """What a handler opens and closes: a yield class of a uh_cat, on a date."""
 
     property: str
@@ -111,7 +111,7 @@ class Inventory:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Price(Cell):
+class Price(UhCatDate):
     """A price in place, or the one this run has set."""
 
     uh_type: str | None
@@ -123,7 +123,7 @@ class Price(Cell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class PriceChange(Cell):
+class PriceChange(UhCatDate):
     """A price as it was from `changed_at` until the next change."""
 
     amount: float
@@ -131,8 +131,8 @@ class PriceChange(Cell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Restriction(Cell):
-    """The restrictions of a cell. None: not set."""
+class Restriction(UhCatDate):
+    """The restrictions of a uh_cat on a night, for a grid type. None: not set."""
 
     min_stay: int | None
     max_stay: int | None
@@ -229,7 +229,7 @@ class Budget:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Alert(Cell):
+class Alert(UhCatDate):
     """A change Revbell recommends: exactly what accepting it in the app would send.
 
     In the app an alert is on a uh_type_nandc. Here it is one object per uh_cat and grid type.
@@ -245,7 +245,7 @@ class Alert(Cell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Availability(YieldClassCell):
+class Availability(UhCatYieldClassDate):
     """Whether a yield class is on sale, and for how many units."""
 
     status: AvailabilityStatus
@@ -255,8 +255,9 @@ class Availability(YieldClassCell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class RecommendationUhCatDate(Cell):
-    """What the steps of the automation propose on a cell, so far tonight: not accepted nor sent yet.
+class RecommendationUhCatDate(UhCatDate):
+    """What the steps of the automation propose for a uh_cat, grid type and night, so far: not
+    accepted nor sent yet.
 
     The automation is set in the app: Revbell's alerts, your scripts, in the order you chose. A step sees
     what the ones before it recommended, and keeps, changes or withdraws it.
@@ -277,7 +278,7 @@ class RecommendationUhCatDate(Cell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Change(Cell):
+class Change(UhCatDate):
     """A price or a restriction proposed earlier, and what became of it.
 
     Those of every origin are there: people, alerts, buy-ups and scripts.

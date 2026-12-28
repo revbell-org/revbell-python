@@ -23,8 +23,8 @@ def handler(context: Context[Params]) -> None:
         if i.remaining < below
     }
     for level in context.availability(yield_class=context.params.yield_class):
-        cell = level.property, level.uh_cat, level.occupation_date
-        if level.status != "closed" and cell in almost_full:
+        uh_cat_date = level.property, level.uh_cat, level.occupation_date
+        if level.status != "closed" and uh_cat_date in almost_full:
             context.set_availability(
                 level, status="closed", reason=f"Fewer than {below} units left"
             )

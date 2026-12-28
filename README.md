@@ -50,7 +50,7 @@ def handler(context: Context[Params]) -> None:
 
 ## A script is a step of an automation
 
-An automation is a sequence of steps, set in the app: a trigger that says when it runs (each night, once your data is in), then Revbell's alerts and your scripts, in the order you choose, on the uh_cats you choose. A script reads what the steps before it recommended with `context.recommendation_uh_cat_dates()`, and keeps, changes or withdraws it; on a cell, the last step to set it wins. A script can also be the first step, or replace Revbell's alerts: [`occupancy_price.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/occupancy_price.py) works alone, [`cents.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/cents.py) and [`block_raise.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/block_raise.py) correct the alerts. When it runs, and on which uh_cats, is never in the code: the same script works in any automation.
+An automation is a sequence of steps, set in the app: a trigger that says when it runs (each night, once your data is in), then Revbell's alerts and your scripts, in the order you choose, on the uh_cats you choose. A script reads what the steps before it recommended with `context.recommendation_uh_cat_dates()`, and keeps, changes or withdraws it; for a uh_cat, grid type and night, the last step to set it wins. A script can also be the first step, or replace Revbell's alerts: [`occupancy_price.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/occupancy_price.py) works alone, [`cents.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/cents.py) and [`block_raise.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/examples/block_raise.py) correct the alerts. When it runs, and on which uh_cats, is never in the code: the same script works in any automation.
 
 ## What a script can do
 
@@ -64,6 +64,10 @@ An automation is a sequence of steps, set in the app: a trigger that says when i
 Between reading and acting, everything is plain Python: numpy, pandas and scikit-learn are installed where the script runs, and `pd.DataFrame(context.bookings())` makes a table of any list. Your buy-ups still apply: pricing a reference uh_cat also moves those that follow it.
 
 A script has 5 minutes. It reads everything you have through `context`, changes only the uh_cats of its automation, cannot send anything to your PMS by itself, and cannot go past your minimum and maximum prices.
+
+## From 0.5
+
+- `Cell` is `UhCatDate` (a uh_cat on a night, for a grid type) and `YieldClassCell` is `UhCatYieldClassDate`.
 
 ## From 0.4
 

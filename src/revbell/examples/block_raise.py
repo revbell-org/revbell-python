@@ -27,8 +27,8 @@ def handler(context: Context[Params]) -> None:
     for lower, higher in reversed(list(pairwise(order))):
         cheapest: dict[tuple, float] = {}
         for p in context.prices(uh_type_nandc=higher):
-            cell = p.property, p.grid_type, p.occupation_date
-            cheapest[cell] = min(p.amount, cheapest.get(cell, p.amount))
+            property_grid_date = p.property, p.grid_type, p.occupation_date
+            cheapest[property_grid_date] = min(p.amount, cheapest.get(property_grid_date, p.amount))
 
         rises = [
             p
