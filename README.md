@@ -64,6 +64,10 @@ Between reading and acting, everything is plain Python: numpy, pandas and scikit
 
 A script has 5 minutes. It reads everything you have through `context`, changes only the uh_cats of its automation, cannot send anything to your PMS by itself, and cannot go past your minimum and maximum prices.
 
+## From 0.2
+
+- `notify(message, channel="sales")` sends to a channel set in the app (emails or Slack); without `channel`, to the one named `default`.
+
 ## From 0.1
 
 - `@on.night`, `@on.bookings_updated` and `@on.schedule` are gone: name the function `handler`, and set when it runs in the automation.

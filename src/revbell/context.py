@@ -456,9 +456,11 @@ class Context[P](Protocol):
         """
         ...
 
-    def notify(self, message: str) -> None:
-        """Tell the users who follow the script.
+    def notify(self, message: str, *, channel: str = "default") -> None:
+        """Send a message to a channel, once the run has succeeded: an email or a Slack channel,
+        set in the app under this name. A run that fails sends nothing.
 
         context.notify("12 dates above 95% occupancy")
+        context.notify("A group below its price", channel="sales")
         """
         ...
