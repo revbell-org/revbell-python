@@ -465,12 +465,13 @@ class Context[P](Protocol):
         ...
 
     def cancel(self, uh_cat_date: UhCatDate | UhCatYieldClassDate, *, reason: str) -> None:
-        """Withdraw what is recommended for a uh_cat, grid type and night (or yield class), by the
-        steps before or by this run: what is in place stays. The users see it withdrawn, with the reason.
+        """Withdraw what is recommended for a uh_cat, grid type and night, by the steps before or
+        by this run: what is in place stays. The users see it withdrawn, with the reason.
 
-        A `RecommendationUhCatDate` or an `Alert` withdraws its type only, a `Price` the price, a `Restriction` the
-        restrictions, and a `UhCatDate` all of them. Only this uh_cat is concerned, not those that
-        follow it.
+        A `RecommendationUhCatDate` or an `Alert` withdraws its type only, a `Price` the price, a
+        `Restriction` the restrictions, and a `UhCatDate` all of them. Only this uh_cat is
+        concerned, not those that follow it. A `UhCatYieldClassDate` only undoes the availability
+        this run set: yield classes are not recommended yet.
 
         for p in context.recommendation_uh_cat_dates(property="PARIS"):
             context.cancel(p, reason="Prices are frozen in Paris")
