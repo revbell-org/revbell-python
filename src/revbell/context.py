@@ -16,7 +16,6 @@ from revbell.tables import (
     Budget,
     Cancellation,
     Cell,
-    ChainRecommendationUhCatDate,
     Change,
     ChangeType,
     CompetitorPrice,
@@ -28,6 +27,7 @@ from revbell.tables import (
     Price,
     PriceChange,
     Property,
+    RecommendationUhCatDate,
     Restriction,
     UhCat,
     YieldClass,
@@ -65,7 +65,7 @@ class Context[P](Protocol):
 
     @property
     def params(self) -> P:
-        """The settings of the rule, set in the app: see `revbell.params` to declare them.
+        """The settings of the script, set in the app: see `revbell.params` to declare them.
 
         order = context.params.order
         """
@@ -73,7 +73,7 @@ class Context[P](Protocol):
 
     @property
     def state(self) -> MutableMapping[str, Json]:
-        """What the rule remembers from one run to the next. Not kept when the run fails.
+        """What the script remembers from one run to the next. Not kept when the run fails.
 
         context.state["last_run"] = str(context.today)
         """
@@ -144,13 +144,13 @@ class Context[P](Protocol):
         start: date | None = None,
         end: date | None = None,
     ) -> list[Price]:
-        """The prices as they would be if the chain stopped here: in place, with what the steps
-        before this rule recommended, and what this run has set so far.
+        """The prices as they would be if the automation stopped here: in place, with what the steps
+        before this script recommended, and what this run has set so far.
 
         The buy-ups of the prices set are not in yet: Revbell applies them once the handler is
         done.
 
-        What this rule changed earlier today is left out, so a rule that runs several times a day
+        What this script changed earlier today is left out, so a script that runs several times a day
         always starts from the same price: +10 stays +10.
 
         Every grid type is returned. To let the others follow the main one through your buy-ups,
@@ -173,7 +173,7 @@ class Context[P](Protocol):
         start: date | None = None,
         end: date | None = None,
     ) -> list[Restriction]:
-        """The restrictions as they would be if the chain stopped here, like `prices()`.
+        """The restrictions as they would be if the automation stopped here, like `prices()`.
 
         long_stays = [r for r in context.restrictions() if (r.min_stay or 1) >= 3]
         """
@@ -290,7 +290,7 @@ class Context[P](Protocol):
 
         `made_from` and `made_to` keep those made between two days.
 
-        refused = [c for c in context.changes() if c.by_this_rule and c.status == "refused"]
+        refused = [c for c in context.changes() if c.by_this_script and c.status == "refused"]
         """
         ...
 
@@ -359,14 +359,14 @@ class Context[P](Protocol):
         end: date | None = None,
     ) -> list[Alert]:
         """What Revbell's alerts recommend: computed every night, whether or not they are a step of
-        your chain. To correct what is recommended, read `chain_recommendation_uh_cat_dates()` instead.
+        your automation. To correct what is recommended, read `recommendation_uh_cat_dates()` instead.
 
         for alert in context.alerts(uh_type_nandc="DOUBLE", type="price"):
             is_rise = alert.before is not None and alert.after > alert.before
         """
         ...
 
-    def chain_recommendation_uh_cat_dates(
+    def recommendation_uh_cat_dates(
         self,
         *,
         property: Codes | None = None,
@@ -377,18 +377,18 @@ class Context[P](Protocol):
         type: ChangeType | Sequence[ChangeType] | None = None,
         start: date | None = None,
         end: date | None = None,
-    ) -> list[ChainRecommendationUhCatDate]:
-        """What the chain proposes so far: the steps before this rule, then this run.
+    ) -> list[RecommendationUhCatDate]:
+        """What the automation proposes so far: the steps before this script, then this run.
 
         Empty for the first step. After Revbell's alerts, their prices and minimum stays are here.
 
-        for p in context.chain_recommendation_uh_cat_dates(type="price"):
+        for p in context.recommendation_uh_cat_dates(type="price"):
             if p.changed_by != "block_raise":
                 context.set_price(p, p.after - 0.01, reason="Ends in .99")
         """
         ...
 
-    # Act. A `Price`, a `Restriction`, a `ChainRecommendationUhCatDate` or an `Alert` is a cell; `Cell(...)` makes
+    # Act. A `Price`, a `Restriction`, a `RecommendationUhCatDate` or an `Alert` is a cell; `Cell(...)` makes
     # any other.
 
     def set_price(self, cell: Cell, amount: float, *, reason: str) -> None:
@@ -447,17 +447,17 @@ class Context[P](Protocol):
         """Withdraw what is recommended on a cell, by the steps before or by this run: what is in
         place stays. The users see it withdrawn, with the reason.
 
-        A `ChainRecommendationUhCatDate` or an `Alert` withdraws its type only, a `Price` the price, a `Restriction` the
+        A `RecommendationUhCatDate` or an `Alert` withdraws its type only, a `Price` the price, a `Restriction` the
         restrictions, and a `Cell` all of them. Only this cell is concerned, not those that follow
         it.
 
-        for p in context.chain_recommendation_uh_cat_dates(property="PARIS"):
+        for p in context.recommendation_uh_cat_dates(property="PARIS"):
             context.cancel(p, reason="Prices are frozen in Paris")
         """
         ...
 
     def notify(self, message: str) -> None:
-        """Tell the users who follow the rule.
+        """Tell the users who follow the script.
 
         context.notify("12 dates above 95% occupancy")
         """

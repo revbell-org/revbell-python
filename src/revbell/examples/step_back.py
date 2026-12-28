@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import timedelta
 
-from revbell import Context, on
+from revbell import Context
 
 
 @dataclass(frozen=True)
@@ -15,13 +15,12 @@ class Params:
     """Only the nights in the next so many days."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     month_ago = context.today - timedelta(days=30)
     refused = {
         (change.property, change.uh_cat, change.occupation_date)
         for change in context.changes(made_from=month_ago)
-        if change.by_this_rule and change.status == "refused"
+        if change.by_this_script and change.status == "refused"
     }
     empty = {
         (i.property, i.uh_cat, i.occupation_date)

@@ -1,4 +1,4 @@
-"""The settings of a rule: what it asks for, so that the same code works for every customer.
+"""The settings of a script: what it asks for, so that the same code works for every customer.
 
 Declare them in a dataclass, and give it to the context of the handler:
 
@@ -11,7 +11,6 @@ Declare them in a dataclass, and give it to the context of the handler:
         \"\"\"The smallest difference in price.\"\"\"
 
 
-    @on.night
     def handler(context: Context[Params]) -> None:
         for uh_type_nandc in context.params.order:
             ...
@@ -122,7 +121,7 @@ def schema(cls: type[Dataclass]) -> dict[str, Any]:
 def parse[P: Dataclass](cls: type[P], values: Mapping[str, Any], context: Context[Any]) -> P:
     """The settings set in the app, checked against the dataclass. Raises InvalidParams."""
     hints = get_type_hints(cls)
-    problems = [f"{name}: not a setting of this rule" for name in values if name not in hints]
+    problems = [f"{name}: not a setting of this script" for name in values if name not in hints]
     given = {}
     for f in fields(cls):
         if f.name in values:

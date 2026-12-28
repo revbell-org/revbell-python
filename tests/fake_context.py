@@ -18,9 +18,7 @@ class FakeContext:
         self._lists = lists
         self._in_place = dict(lists)
         # What the steps before recommended, then this run: prices only.
-        self._recommendations = {
-            _key(p): p for p in lists.get("chain_recommendation_uh_cat_dates", [])
-        }
+        self._recommendations = {_key(p): p for p in lists.get("recommendation_uh_cat_dates", [])}
         for recommendation in self._recommendations.values():
             self._set("prices", recommendation, amount=recommendation.after)
 
@@ -81,16 +79,14 @@ class FakeContext:
     def alerts(self, **filters: Any) -> list[tables.Alert]:
         return _filtered(self._lists["alerts"], filters)
 
-    def chain_recommendation_uh_cat_dates(
-        self, **filters: Any
-    ) -> list[tables.ChainRecommendationUhCatDate]:
+    def recommendation_uh_cat_dates(self, **filters: Any) -> list[tables.RecommendationUhCatDate]:
         return _filtered(list(self._recommendations.values()), filters)
 
     def set_price(self, cell: tables.Cell, amount: float, *, reason: str) -> None:
         self._set("prices", cell, amount=amount)
         price = next(p for p in self._in_place["prices"] if _key(p) == _key(cell))
         earlier = self._recommendations.get(_key(cell))
-        self._recommendations[_key(cell)] = tables.ChainRecommendationUhCatDate(
+        self._recommendations[_key(cell)] = tables.RecommendationUhCatDate(
             property=cell.property,
             uh_cat=cell.uh_cat,
             uh_type=price.uh_type,
@@ -100,8 +96,8 @@ class FakeContext:
             type="price",
             before=price.amount,
             after=amount,
-            proposed_by=earlier.proposed_by if earlier else "this rule",
-            changed_by="this rule",
+            proposed_by=earlier.proposed_by if earlier else "this script",
+            changed_by="this script",
             reason=reason,
         )
 

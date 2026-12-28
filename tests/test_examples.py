@@ -1,22 +1,22 @@
 import unittest
-from datetime import date, datetime, time
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 from fake_context import FakeContext
 
 import revbell
-from revbell import Context, on, rule
+from revbell import Context, script
 from revbell.tables import (
     Availability,
     Booking,
-    ChainRecommendationUhCatDate,
     Change,
     CompetitorPrice,
     Event,
     GridType,
     Inventory,
     Price,
+    RecommendationUhCatDate,
     Restriction,
     UhCat,
     YieldClass,
@@ -28,10 +28,10 @@ _TODAY = date(2027, 1, 10)
 _NIGHT, _OTHER_NIGHT = date(2027, 2, 1), date(2027, 2, 2)
 
 
-def _load(name: str, context: FakeContext, **params: Any) -> on.Handler:
-    loaded = rule.load(_EXAMPLES / f"{name}.py")
-    context.params = rule.read_params(loaded, params, context)
-    return loaded.handlers[0]
+def _load(name: str, context: FakeContext, **params: Any) -> script.Handler:
+    loaded = script.load(_EXAMPLES / f"{name}.py")
+    context.params = script.read_params(loaded, params, context)
+    return loaded.handler
 
 
 def _price(uh_cat: str, price: float, day: date = _NIGHT) -> Price:
@@ -48,9 +48,9 @@ def _price(uh_cat: str, price: float, day: date = _NIGHT) -> Price:
     )
 
 
-# A price the alerts recommended, as the step before the rule left it.
-def _recommendation(uh_cat: str, before: float, after: float) -> ChainRecommendationUhCatDate:
-    return ChainRecommendationUhCatDate(
+# A price the alerts recommended, as the step before the script left it.
+def _recommendation(uh_cat: str, before: float, after: float) -> RecommendationUhCatDate:
+    return RecommendationUhCatDate(
         property="P",
         uh_cat=uh_cat,
         uh_type=None,
@@ -165,32 +165,31 @@ class ExamplesTest(unittest.TestCase):
             grid_types=[GridType(grid_type="BAR", name="Flexible", is_main=True)],
             prices=[_price("A", 100), _price("B", 150), _price("A", 100, _OTHER_NIGHT)],
         )
-        _load("pickup", context, units=10, step=10).function(context)
+        _load("pickup", context, units=10, step=10)(context)
         self.assertEqual(_prices(context), [110, 160, 100])
 
     def test_keep_order_starts_from_the_recommendations(self) -> None:
         context = FakeContext(
             _TODAY,
             uh_cats=_uh_cats("A", "B"),
-            chain_recommendation_uh_cat_dates=[_recommendation("A", 100, 155)],
+            recommendation_uh_cat_dates=[_recommendation("A", 100, 155)],
             prices=[_price("A", 100), _price("B", 150), _price("B", 90, _OTHER_NIGHT)],
         )
         handler = _load("keep_order", context, lower="A", higher="B")
-        self.assertEqual(handler.trigger, on.Night())
-        handler.function(context)
+        handler(context)
         self.assertEqual(_prices(context), [155, 156, 90])
 
     def _block_raise(
-        self, recommendations: list[ChainRecommendationUhCatDate], capacities: dict[str, int]
+        self, recommendations: list[RecommendationUhCatDate], capacities: dict[str, int]
     ) -> list[float]:
         context = FakeContext(
             _TODAY,
             uh_cats=_uh_cats("A", "B", "C"),
             inventory=[_inventory(c, 0, capacity) for c, capacity in capacities.items()],
-            chain_recommendation_uh_cat_dates=recommendations,
+            recommendation_uh_cat_dates=recommendations,
             prices=[_price("A", 100), _price("B", 150), _price("C", 200)],
         )
-        _load("block_raise", context, order=["A", "B", "C"]).function(context)
+        _load("block_raise", context, order=["A", "B", "C"])(context)
         return _prices(context)
 
     def test_block_raise_withdraws_the_rise_of_the_smaller_group(self) -> None:
@@ -209,17 +208,17 @@ class ExamplesTest(unittest.TestCase):
     def test_cents_ends_the_recommendations_in_99(self) -> None:
         context = FakeContext(
             _TODAY,
-            chain_recommendation_uh_cat_dates=[
+            recommendation_uh_cat_dates=[
                 _recommendation("A", 100, 160),
                 _recommendation("B", 150, 149.99),
             ],
             prices=[_price("A", 100), _price("B", 150), _price("C", 200)],
         )
-        _load("cents", context).function(context)
+        _load("cents", context)(context)
         self.assertEqual(_prices(context), [159.99, 149.99, 200])
         self.assertEqual(
-            [p.changed_by for p in context.chain_recommendation_uh_cat_dates()],
-            ["this rule", "alerts"],
+            [p.changed_by for p in context.recommendation_uh_cat_dates()],
+            ["this script", "alerts"],
         )
 
     def test_occupancy_price(self) -> None:
@@ -229,7 +228,7 @@ class ExamplesTest(unittest.TestCase):
             inventory=[_inventory("A", 7, 10), _inventory("B", 9, 10)],
             prices=[_price("A", 80), _price("B", 80)],
         )
-        _load("occupancy_price", context).function(context)
+        _load("occupancy_price", context)(context)
         # 4 sold out of 20: 20%, the first step.
         self.assertEqual(_prices(context), [110, 110])
 
@@ -237,10 +236,10 @@ class ExamplesTest(unittest.TestCase):
         context = FakeContext(
             _TODAY,
             uh_cats=_uh_cats("A", "B", "C"),
-            chain_recommendation_uh_cat_dates=[_recommendation("A", 100, 160)],
+            recommendation_uh_cat_dates=[_recommendation("A", 100, 160)],
             prices=[_price("A", 100), _price("B", 150), _price("C", 200)],
         )
-        _load("uh_type_order", context, order=["A", "B", "C"], mode=mode).function(context)
+        _load("uh_type_order", context, order=["A", "B", "C"], mode=mode)(context)
         return _prices(context)
 
     def test_uh_type_order_pushes_the_ones_above(self) -> None:
@@ -257,7 +256,7 @@ class ExamplesTest(unittest.TestCase):
             inventory=[_inventory("A", 2), _inventory("B", 0)],
             prices=[_price("A", 100), _price("B", 150)],
         )
-        _load("competitors", context).function(context)
+        _load("competitors", context)(context)
         self.assertEqual(_prices(context), [114, 150])
 
     def test_close_promo_runs_night_and_day(self) -> None:
@@ -278,8 +277,7 @@ class ExamplesTest(unittest.TestCase):
             availability=[promo("A"), promo("B")],
         )
         handler = _load("close_promo", context, yield_class="PROMO")
-        self.assertEqual({h.trigger for h in on.HANDLERS}, {on.Night(), on.BookingsUpdated()})
-        handler.function(context)
+        handler(context)
         self.assertEqual([a.status for a in context.availability()], ["closed", "open"])
         self.assertEqual([a.quota for a in context.availability()], [3, 3])
 
@@ -294,7 +292,7 @@ class ExamplesTest(unittest.TestCase):
             after=142,
             status="refused",
             made_at=datetime(2027, 1, 5),
-            by_this_rule=True,
+            by_this_script=True,
             reason="Nothing sold yet",
         )
         context = FakeContext(
@@ -304,7 +302,7 @@ class ExamplesTest(unittest.TestCase):
             grid_types=[GridType(grid_type="BAR", name="Flexible", is_main=True)],
             prices=[_price("A", 100), _price("B", 150), _price("C", 200)],
         )
-        _load("step_back", context).function(context)
+        _load("step_back", context)(context)
         self.assertEqual(_prices(context), [95, 150, 200])
 
     def test_event_stay_notifies_once(self) -> None:
@@ -317,9 +315,8 @@ class ExamplesTest(unittest.TestCase):
             restrictions=[_restriction(_NIGHT), _restriction(_OTHER_NIGHT)],
         )
         handler = _load("event_stay", context)
-        self.assertEqual(handler.trigger, on.Schedule(time(7)))
-        handler.function(context)
-        handler.function(context)
+        handler(context)
+        handler(context)
         self.assertEqual([r.min_stay for r in context.restrictions()], [3, 1])
         self.assertEqual(len(context.messages), 1)
 

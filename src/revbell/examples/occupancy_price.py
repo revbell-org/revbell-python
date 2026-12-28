@@ -6,7 +6,7 @@ With start 100 and step 10: up to 19% occupancy 100, from 20% 110, from 30% 120.
 from collections import defaultdict
 from dataclasses import dataclass
 
-from revbell import Context, on
+from revbell import Context
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,6 @@ class Params:
     """Added for every 10 points of occupancy from 20%."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     sold = defaultdict[tuple, float](float)
     capacity = defaultdict[tuple, float](float)

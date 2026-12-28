@@ -1,8 +1,8 @@
-"""Close a yield class as soon as few units are left, night and day."""
+"""Close a yield class as soon as few units are left."""
 
 from dataclasses import dataclass
 
-from revbell import Context, on
+from revbell import Context
 from revbell.params import YieldClassCode
 
 
@@ -15,8 +15,6 @@ class Params:
     """It closes when fewer units than this are left."""
 
 
-@on.night
-@on.bookings_updated
 def handler(context: Context[Params]) -> None:
     below = context.params.below
     almost_full = {

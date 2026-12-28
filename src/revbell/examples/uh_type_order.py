@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from typing import Literal
 
-from revbell import Context, on
+from revbell import Context
 from revbell.params import UhTypeNandcCode
 
 
@@ -24,7 +24,6 @@ class Params:
     """The smallest difference in price between two of them."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     order, gap = context.params.order, context.params.gap
     # From the bottom when pushing: a price pushed up is then the floor of the next one.
@@ -48,7 +47,7 @@ def handler(context: Context[Params]) -> None:
         for p in context.prices(uh_type_nandc=higher):
             cell = p.property, p.grid_type, p.occupation_date
             ceiling[cell] = min(p.amount - gap, ceiling.get(cell, p.amount - gap))
-        for p in context.chain_recommendation_uh_cat_dates(uh_type_nandc=lower, type="price"):
+        for p in context.recommendation_uh_cat_dates(uh_type_nandc=lower, type="price"):
             limit = ceiling.get((p.property, p.grid_type, p.occupation_date))
             is_rise = p.before is not None and p.after > p.before
             if is_rise and limit is not None and p.after > limit:

@@ -7,7 +7,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from itertools import pairwise
 
-from revbell import Context, on
+from revbell import Context
 from revbell.params import UhTypeNandcCode
 
 
@@ -17,7 +17,6 @@ class Params:
     """From the cheapest to the most expensive."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     order = context.params.order
     capacity = defaultdict[tuple, int](int)
@@ -33,7 +32,7 @@ def handler(context: Context[Params]) -> None:
 
         rises = [
             p
-            for p in context.chain_recommendation_uh_cat_dates(uh_type_nandc=lower, type="price")
+            for p in context.recommendation_uh_cat_dates(uh_type_nandc=lower, type="price")
             if p.before is not None and p.after > p.before
         ]
         too_high = set()

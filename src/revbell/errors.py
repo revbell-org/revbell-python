@@ -7,7 +7,7 @@ class InvalidChange(ValueError):
 
 
 class InvalidParams(ValueError):
-    """Settings that do not fit what the rule declares. The handler does not run."""
+    """Settings that do not fit what the script declares. The handler does not run."""
 
     def __init__(self, problems: list[str]) -> None:
         super().__init__("\n".join(problems))

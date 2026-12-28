@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from revbell import Context, on
+from revbell import Context
 from revbell.params import UhCatCode
 
 
@@ -18,7 +18,6 @@ class Params:
     """The smallest difference in price."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     lower, higher = context.params.lower, context.params.higher
     lowest = {

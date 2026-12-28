@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from revbell import Context, on
+from revbell import Context
 
 
 @dataclass(frozen=True)
@@ -11,7 +11,6 @@ class Params:
     """How far below the cheapest competitor, in percent."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     discount = context.params.discount
     cheapest: dict[tuple, float] = {}

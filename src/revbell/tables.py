@@ -255,10 +255,10 @@ class Availability(YieldClassCell):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ChainRecommendationUhCatDate(Cell):
-    """What the steps of the chain propose on a cell, so far tonight: not accepted nor sent yet.
+class RecommendationUhCatDate(Cell):
+    """What the steps of the automation propose on a cell, so far tonight: not accepted nor sent yet.
 
-    The chain is set in the app: Revbell's alerts, your rules, in the order you chose. A step sees
+    The automation is set in the app: Revbell's alerts, your scripts, in the order you chose. A step sees
     what the ones before it recommended, and keeps, changes or withdraws it.
     """
 
@@ -270,7 +270,7 @@ class ChainRecommendationUhCatDate(Cell):
     after: float
     """What is recommended. 0 or 1 for a closing."""
     proposed_by: str
-    """The step that recommended it first: "alerts" for Revbell's alerts, or the name of a rule."""
+    """The step that recommended it first: "alerts" for Revbell's alerts, or the name of a script."""
     changed_by: str
     """The last step that changed it. The same as `proposed_by` when none did."""
     reason: str | None
@@ -280,7 +280,7 @@ class ChainRecommendationUhCatDate(Cell):
 class Change(Cell):
     """A price or a restriction proposed earlier, and what became of it.
 
-    Those of every origin are there: people, alerts, buy-ups and rules.
+    Those of every origin are there: people, alerts, buy-ups and scripts.
     """
 
     type: ChangeType
@@ -292,5 +292,5 @@ class Change(Cell):
     refused: by a user. blocked: beyond a bound, or a closed property.
     failed: the PMS did not take it. replaced: by a later change, before it was sent."""
     made_at: datetime
-    by_this_rule: bool
+    by_this_script: bool
     reason: str | None

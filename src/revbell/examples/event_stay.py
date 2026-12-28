@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from revbell import Context, on
+from revbell import Context
 
 
 @dataclass(frozen=True)
@@ -11,7 +11,6 @@ class Params:
     """In nights."""
 
 
-@on.schedule("07:00")
 def handler(context: Context[Params]) -> None:
     min_stay = context.params.min_stay
     events = [event for event in context.events() if event.impact == "high"]

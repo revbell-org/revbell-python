@@ -4,7 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import timedelta
 
-from revbell import Context, on
+from revbell import Context
 
 
 @dataclass(frozen=True)
@@ -16,7 +16,6 @@ class Params:
     """The rise in price."""
 
 
-@on.night
 def handler(context: Context[Params]) -> None:
     yesterday = context.today - timedelta(days=1)
     pickup = defaultdict[tuple, float](float)
