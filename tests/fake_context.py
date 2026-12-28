@@ -7,6 +7,17 @@ from revbell import tables
 from revbell.tables import Json
 
 
+class FakeApi:
+    """Records the calls, and proposes every one."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict[str, Json]]] = []
+
+    def call(self, operation: str, **params: Json) -> dict[str, Json]:
+        self.calls.append((operation, params))
+        return {"proposed": len(self.calls)}
+
+
 # Enough of a context to run the examples: the lists given, and what the handler does to them.
 # No buy-up, and no filter but those `_filtered` knows.
 class FakeContext:
@@ -14,6 +25,7 @@ class FakeContext:
         self.today = today
         self.params: Any = None
         self.state: MutableMapping[str, Json] = {}
+        self.api = FakeApi()
         self.messages: list[str] = []
         self._lists = lists
         self._in_place = dict(lists)

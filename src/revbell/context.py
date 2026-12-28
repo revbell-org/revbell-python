@@ -37,6 +37,22 @@ from revbell.tables import (
 type Codes = str | Sequence[str]
 
 
+class Api(Protocol):
+    """The public API of Revbell: the operations the Revbell MCP shows as tools."""
+
+    def call(self, operation: str, **params: Json) -> dict[str, Json]:
+        """Calls an operation by its MCP tool name, with its params (path, query or body).
+
+        What only reads runs at once: `{"status": 200, "data": ...}`. What writes runs only if
+        the automation allows it without asking; otherwise it is proposed to the users, and you
+        get `{"proposed": <id>}`. In a test, nothing is written: `{"test": true, ...}`.
+
+        events = context.api.call("api_events_list", property=12)
+        context.api.call("api_events_create", name="Fair", start="2027-03-01", ...)
+        """
+        ...
+
+
 class Context[P](Protocol):
     """Given to a handler by Revbell.
 
@@ -69,6 +85,11 @@ class Context[P](Protocol):
 
         order = context.params.order
         """
+        ...
+
+    @property
+    def api(self) -> Api:
+        """The whole public API of Revbell, for what the reads below do not give: see `Api`."""
         ...
 
     @property

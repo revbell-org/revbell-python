@@ -57,12 +57,17 @@ An automation is a sequence of steps, set in the app: a trigger that says when i
 - **What it reads and does:** [`context.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/context.py)
 - **The fields of what it reads:** [`tables.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/tables.py)
 - **What it raises on a change it cannot make:** [`errors.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/errors.py)
+- **The whole Revbell API:** `context.api.call(...)`, see `Api` in [`context.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/context.py)
 - **What it asks for:** [`params.py`](https://github.com/revbell-org/revbell-python/blob/main/src/revbell/params.py)
 - **More scripts:** [`examples`](https://github.com/revbell-org/revbell-python/tree/main/src/revbell/examples), installed with the package in `revbell/examples`
 
 Between reading and acting, everything is plain Python: numpy, pandas and scikit-learn are installed where the script runs, and `pd.DataFrame(context.bookings())` makes a table of any list. Your buy-ups still apply: pricing a reference uh_cat also moves those that follow it.
 
 A script has 5 minutes. It reads everything you have through `context`, changes only the uh_cats of its automation, cannot send anything to your PMS by itself, and cannot go past your minimum and maximum prices.
+
+## From 0.4
+
+- `context.api.call(operation, **params)`: the whole public API of Revbell, the operations named as the Revbell MCP tools. What writes is proposed unless the automation allows it.
 
 ## From 0.3
 
