@@ -40,15 +40,22 @@ type Codes = str | Sequence[str]
 class Api(Protocol):
     """The public API of Revbell: the operations the Revbell MCP shows as tools."""
 
-    def call(self, operation: str, **params: Json) -> dict[str, Json]:
+    def call(self, operation: str, reason: str = "", /, **params: Json) -> dict[str, Json]:
         """Calls an operation by its MCP tool name, with its params (path, query or body).
 
-        What only reads runs at once: `{"status": 200, "data": ...}`. What writes runs only if
-        the automation allows it without asking; otherwise it is proposed to the users, and you
-        get `{"proposed": <id>}`. In a test, nothing is written: `{"test": true, ...}`.
+        What only reads runs at once: `{"status": 200, "data": ...}`. What writes says why, in
+        words the users understand: they read it to decide. It runs only if the automation
+        allows it without asking; otherwise it is proposed to them, and you get
+        `{"proposed": <id>}`. In a test, nothing is written: `{"test": true, ...}`.
+
+        Prices and restrictions are not sent this way: recommend them with `set_price` and
+        `set_restrictions`.
 
         events = context.api.call("api_events_list", property=12)
-        context.api.call("api_events_create", name="Fair", start="2027-03-01", ...)
+        context.api.call(
+            "api_events_create", "Bookings tripled around the fair",
+            name="Fair", start="2027-03-01", ...,
+        )
         """
         ...
 

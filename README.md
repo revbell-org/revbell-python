@@ -65,6 +65,10 @@ Between reading and acting, everything is plain Python: numpy, pandas and scikit
 
 A script has 5 minutes. It reads everything you have through `context`, changes only the uh_cats of its automation, cannot send anything to your PMS by itself, and cannot go past your minimum and maximum prices.
 
+## From 0.6
+
+- `context.api.call(operation, reason, **params)`: what writes says why, as its second argument; the users read it to decide. Prices and restrictions are recommended with `set_price` and `set_restrictions`, never written through the API.
+
 ## From 0.5
 
 - `Cell` is `UhCatDate` (a uh_cat on a night, for a grid type) and `YieldClassCell` is `UhCatYieldClassDate`.

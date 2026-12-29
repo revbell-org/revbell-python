@@ -11,10 +11,10 @@ class FakeApi:
     """Records the calls, and proposes every one."""
 
     def __init__(self) -> None:
-        self.calls: list[tuple[str, dict[str, Json]]] = []
+        self.calls: list[tuple[str, str, dict[str, Json]]] = []
 
-    def call(self, operation: str, **params: Json) -> dict[str, Json]:
-        self.calls.append((operation, params))
+    def call(self, operation: str, reason: str = "", /, **params: Json) -> dict[str, Json]:
+        self.calls.append((operation, reason, params))
         return {"proposed": len(self.calls)}
 
 
